@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account – QR Profiles</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+
+<body class="bg-gray-950 text-gray-200 overflow-scroll">
+
+<!-- Background Glow -->
+<div class="absolute top-0 left-0 w-96 h-full bg-blue-600 opacity-30 blur-3xl rounded-full"></div>
+<div class="absolute bottom-0 right-0 w-full h-full bg-purple-600 opacity-30 blur-3xl rounded-full"></div>
+
+<div class="flex flex-col lg:flex-row min-h-full relative z-10">
+
+    <!-- LEFT SIDE -->
+    <div class="lg:w-1/2 hidden lg:flex items-center justify-center p-16">
+        <div class="max-w-xl">
+            <h1 class="text-5xl font-extrabold leading-tight mb-6 text-white">
+                Build Your Digital Identity.
+            </h1>
+            <p class="text-gray-400 text-lg mb-8">
+                Create powerful QR-based profiles, share instantly, and track analytics from your dashboard.
+            </p>
+
+            <div class="bg-white/5 border border-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-2xl">
+                <img src="https://via.placeholder.com/500x350.png?text=QR+Profile+Preview"
+                     class="rounded-xl shadow-xl">
+            </div>
+        </div>
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="lg:w-1/2 w-full flex items-center justify-center p-6">
+
+        <form action="/register" method="post"
+              class="w-full max-w-md bg-white/5 backdrop-blur-2xl border border-white/10 p-10 rounded-3xl shadow-2xl">
+
+            {{.CSRFField}}
+
+            <h2 class="text-3xl font-bold text-white mb-2 text-center">
+                Create Account
+            </h2>
+            <p class="text-gray-400 text-center mb-8">
+                Start building your QR presence
+            </p>
+
+            <!-- Username -->
+            <label class="block mb-2 text-sm text-gray-400">Username</label>
+            <input type="text" name="username" required
+                class="w-full p-3 mb-5 rounded-xl bg-white/10 border border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition"/>
+
+            <!-- Email -->
+            <label class="block mb-2 text-sm text-gray-400">Email</label>
+            <input type="email" name="email" required
+                class="w-full p-3 mb-5 rounded-xl bg-white/10 border border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition"/>
+
+            <!-- Password -->
+            <label class="block mb-2 text-sm text-gray-400">Password</label>
+            <input type="password" name="password" required
+                class="w-full p-3 mb-8 rounded-xl bg-white/10 border border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none transition"/>
+
+            <!-- Billing Toggle -->
+            <div class="flex justify-center mb-8">
+                <div class="relative bg-white/10 p-1 rounded-full flex w-full">
+                    <div id="toggleIndicator"
+                         class="absolute top-1 bottom-1 left-1 w-1/2 bg-blue-600 rounded-full transition-all duration-300">
+                    </div>
+
+                    <button type="button" id="monthlyBtn"
+                        class="relative z-10 w-1/2 py-2 text-sm font-semibold">
+                        Monthly
+                    </button>
+                    <button type="button" id="yearlyBtn"
+                        class="relative z-10 w-1/2 py-2 text-sm font-semibold">
+                        Yearly
+                    </button>
+                </div>
+            </div>
+
+            <!-- Plans -->
+            <div class="space-y-4 mb-8">
+
+                <label class="plan border border-white/10 rounded-2xl p-4 cursor-pointer transition hover:border-blue-500 block">
+                    <input type="radio" name="plan" value="starter" class="hidden" required>
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold">Starter</span>
+                        <span class="price font-bold text-green-400"
+                              data-monthly="0" data-yearly="0">
+                            MWK 0
+                        </span>
+                    </div>
+                </label>
+
+                <label class="plan border border-white/10 rounded-2xl p-4 cursor-pointer transition hover:border-blue-500 block">
+                    <input type="radio" name="plan" value="pro" class="hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold">Pro</span>
+                        <span class="price font-bold text-blue-400"
+                              data-monthly="5000" data-yearly="48000">
+                            MWK 5,000
+                        </span>
+                    </div>
+                </label>
+
+                <label class="plan border border-white/10 rounded-2xl p-4 cursor-pointer transition hover:border-blue-500 block">
+                    <input type="radio" name="plan" value="business" class="hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold">Business</span>
+                        <span class="price font-bold text-purple-400"
+                              data-monthly="15000" data-yearly="144000">
+                            MWK 15,000
+                        </span>
+                    </div>
+                </label>
+
+            </div>
+
+            <input type="hidden" name="billing_cycle" id="billingCycle" value="monthly">
+
+            <!-- Total -->
+            <div class="text-center mb-6 text-gray-400">
+                Total:
+                <span id="totalPrice" class="font-bold text-white">
+                    MWK 0
+                </span>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-blue-500 to-purple-600 py-3 rounded-xl font-semibold hover:opacity-90 transition">
+                Complete Registration
+            </button>
+
+            <p class="text-sm text-gray-500 text-center mt-6">
+                Already have an account?
+                <a href="/login" class="text-blue-400 hover:underline">Login</a>
+            </p>
+
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    let cycle = "monthly";
+    const monthlyBtn = document.getElementById("monthlyBtn");
+    const yearlyBtn = document.getElementById("yearlyBtn");
+    const toggleIndicator = document.getElementById("toggleIndicator");
+    const prices = document.querySelectorAll(".price");
+    const radios = document.querySelectorAll("input[name='plan']");
+    const billingInput = document.getElementById("billingCycle");
+    const totalPrice = document.getElementById("totalPrice");
+    const plans = document.querySelectorAll(".plan");
+
+    function updatePrices() {
+        prices.forEach(p => {
+            const amount = p.dataset[cycle];
+            p.textContent = "MWK " + Number(amount).toLocaleString();
+        });
+
+        billingInput.value = cycle;
+
+        const selected = document.querySelector("input[name='plan']:checked");
+        if (selected) {
+            const priceEl = selected.closest(".plan").querySelector(".price");
+            totalPrice.textContent = priceEl.textContent;
+        }
+
+        plans.forEach(p => {
+            const r = p.querySelector("input");
+            p.classList.toggle("border-blue-500", r.checked);
+            p.classList.toggle("bg-white/10", r.checked);
+        });
+    }
+
+    monthlyBtn.onclick = () => {
+        cycle = "monthly";
+        toggleIndicator.style.left = "4px";
+        updatePrices();
+    };
+
+    yearlyBtn.onclick = () => {
+        cycle = "yearly";
+        toggleIndicator.style.left = "50%";
+        updatePrices();
+    };
+
+    radios.forEach(r => r.addEventListener("change", updatePrices));
+
+    radios[0].checked = true;
+    updatePrices();
+});
+</script>
+
+</body>
+</html>

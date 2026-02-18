@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – QR Profiles</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+
+<body class="bg-gray-950 text-gray-200 min-h-screen flex overflow-hidden">
+
+<!-- Background Glow -->
+<div class="absolute top-0 left-0 w-96 h-96 bg-blue-600 opacity-20 blur-3xl rounded-full"></div>
+<div class="absolute bottom-0 right-0 w-96 h-96 bg-purple-600 opacity-20 blur-3xl rounded-full"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+  class="fixed lg:relative z-40 w-72 h-full bg-white/5 backdrop-blur-2xl
+         border-r border-white/10 flex flex-col transform
+         -translate-x-full lg:translate-x-0 transition-transform duration-300">
+
+  <div class="p-8">
+    <h1 class="text-xl font-bold text-white mb-8">
+      👋 {{.User.Username}}
+    </h1>
+
+    <nav class="flex flex-col gap-2 text-sm">
+
+      <a href="/dashboard"
+         class="px-4 py-3 rounded-xl transition
+         {{if eq .ActivePage "dashboard"}}bg-blue-600 text-white{{else}}hover:bg-white/10{{end}}">
+        Dashboard
+      </a>
+
+      <a href="/profile/create"
+         class="px-4 py-3 rounded-xl transition
+         {{if eq .ActivePage "newprofile"}}bg-blue-600 text-white{{else}}hover:bg-white/10{{end}}">
+        New Profile
+      </a>
+
+      <a href="/subscriptions"
+         class="px-4 py-3 rounded-xl transition
+         {{if eq .ActivePage "subscriptions"}}bg-blue-600 text-white{{else}}hover:bg-white/10{{end}}">
+        Subscription
+      </a>
+
+      <a href="/logout"
+         class="px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/20 transition">
+        Logout
+      </a>
+
+    </nav>
+  </div>
+
+  <div class="mt-auto p-6 border-t border-white/10 text-sm">
+    <p>Plan: <span class="font-semibold text-white">{{.User.Plan}}</span></p>
+    <p>Status:
+      {{ if .User.SubscriptionActive }}
+        <span class="text-green-400 font-semibold">Active</span>
+      {{ else }}
+        <span class="text-red-400 font-semibold">Inactive</span>
+      {{ end }}
+    </p>
+  </div>
+
+</aside>
+
+
+<!-- Overlay for mobile -->
+<div id="overlay"
+     onclick="toggleSidebar()"
+     class="fixed inset-0 bg-black/50 hidden z-30 lg:hidden"></div>
+
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col relative z-10">
+
+  <!-- Top Bar -->
+  <header class="lg:hidden flex items-center justify-between p-4 border-b border-white/10 bg-gray-900">
+    <button onclick="toggleSidebar()" class="text-white text-2xl">
+      ☰
+    </button>
+    <span class="font-semibold">Dashboard</span>
+  </header>
+
+  <main class="p-6 lg:p-10 overflow-y-auto space-y-10">
+
+    <!-- Analytics Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Total Profiles -->
+      <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl">
+        <p class="text-gray-400 text-sm mb-2">Total Profiles</p>
+        <h3 class="text-3xl font-bold text-white">
+          {{len .Profiles}}
+        </h3>
+      </div>
+
+      <!-- Total Scans -->
+      <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl">
+        <p class="text-gray-400 text-sm mb-2">Total Scans</p>
+        <h3 class="text-3xl font-bold text-white">
+          {{.TotalScans}}
+        </h3>
+      </div>
+
+      <!-- Active Plan -->
+      <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl">
+        <p class="text-gray-400 text-sm mb-2">Active Plan</p>
+        <h3 class="text-3xl font-bold text-white">
+          {{.User.Plan}}
+        </h3>
+      </div>
+
+    </div>
+
+
+    <!-- Profiles Section -->
+    <div>
+      <h2 class="text-2xl font-bold mb-6">Your Profiles</h2>
+
+      {{ if .Profiles }}
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+
+        {{ range .Profiles }}
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10
+                    rounded-3xl overflow-hidden hover:scale-105 transition">
+
+          {{ if .AvatarURL }}
+          <img src="{{ .AvatarURL }}"
+               class="w-full h-48 object-cover"/>
+          {{ end }}
+
+          <div class="p-6">
+            <h3 class="text-xl font-semibold text-white mb-1">
+              {{ .DisplayName }}
+            </h3>
+
+            <p class="text-gray-400 text-sm mb-3">
+              {{ .Type }}
+            </p>
+
+            <p class="text-gray-300 text-sm mb-6 line-clamp-3">
+              {{ .Bio }}
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 text-sm">
+
+              <a href="/p/{{ .Slug }}"
+                 class="bg-blue-600 py-2 rounded-xl text-center hover:bg-blue-700 transition">
+                View
+              </a>
+
+              <a href="/uploads/qrcodes/{{ .Slug }}.png"
+                 target="_blank"
+                 class="bg-gray-700 py-2 rounded-xl text-center hover:bg-gray-600 transition">
+                QR
+              </a>
+
+              <a href="/profile/edit/{{ .Slug }}"
+                 class="bg-yellow-500 py-2 rounded-xl text-center hover:bg-yellow-600 transition">
+                Edit
+              </a>
+
+            </div>
+          </div>
+        </div>
+        {{ end }}
+
+      </div>
+      {{ else }}
+      <div class="bg-white/5 border border-white/10 p-8 rounded-2xl text-gray-400">
+        No profiles yet.
+        <a href="/profile/create" class="text-blue-400 hover:underline">
+          Create your first profile
+        </a>
+      </div>
+      {{ end }}
+
+    </div>
+
+  </main>
+</div>
+
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+
+  sidebar.classList.toggle("-translate-x-full");
+  overlay.classList.toggle("hidden");
+}
+</script>
+
+</body>
+</html>

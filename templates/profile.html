@@ -1,0 +1,67 @@
+<!-- templates/profile.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{.Profile.DisplayName}}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 flex justify-center items-center min-h-screen p-4">
+
+    <div class="bg-gradient-to-br from-gray-800 to-gray-700 p-8 rounded-2xl shadow-2xl max-w-md w-full text-center text-white">
+
+        <!-- Avatar / Company Logo -->
+        {{if eq .Profile.Type "individual"}}
+            {{if .Profile.AvatarURL}}
+                <img src="{{.Profile.AvatarURL}}" 
+                     class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-green-500 shadow-lg"/>
+            {{end}}
+        {{else if eq .Profile.Type "company"}}
+            {{if .Profile.CompanyLogoURL}}
+                <img src="{{.Profile.CompanyLogoURL}}" 
+                     class="w-32 h-32 mx-auto mb-4 border-4 border-blue-500 shadow-lg"/>
+            {{end}}
+        {{end}}
+
+        <!-- Name & Bio -->
+        <h1 class="text-3xl font-extrabold mb-2">{{.Profile.DisplayName}}</h1>
+        {{if .Profile.Bio}}
+            <p class="text-gray-300 mb-4 whitespace-pre-wrap text-justify">{{.Profile.Bio}}</p>
+        {{end}}
+
+        <!-- Phone -->
+        {{if .Profile.Phone}}
+            <p class="mb-2 flex justify-center items-center gap-2">
+                📞
+                <a href="/vcard/{{.Profile.ID}}" 
+                   class="text-green-400 font-semibold hover:text-green-500 hover:underline transition">
+                    {{.Profile.Phone}} (Save to Contacts)
+                </a>
+            </p>
+        {{end}}
+
+        <!-- Website -->
+        {{if .Profile.Website}}
+            <p class="mb-4">
+                🌐 Website: 
+                <a href="{{.Profile.Website}}" target="_blank" 
+                   class="text-blue-400 font-semibold hover:text-blue-500 hover:underline transition">
+                    {{.Profile.Website}}
+                </a>
+            </p>
+        {{end}}
+
+        <!-- QR scan info -->
+        <p class="mt-4 text-sm text-gray-400">QR scanned just now from IP: {{.IP}}</p>
+
+        <!-- QR Code Image -->
+        <div class="mt-4">
+            <img src="/uploads/qrcodes/{{.Profile.Slug}}.png" alt="QR Code" 
+                 class="mx-auto w-40 h-40 rounded-xl shadow-xl border-2 border-gray-500"/>
+        </div>
+
+    </div>
+
+</body>
+</html>

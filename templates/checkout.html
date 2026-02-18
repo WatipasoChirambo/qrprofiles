@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-950 text-gray-100 flex justify-center items-center min-h-screen">
+
+<div class="bg-gray-900 border border-gray-800 p-8 rounded-2xl shadow-2xl max-w-md w-full">
+
+    <h1 class="text-3xl font-bold mb-6 text-center">
+        Complete Your Subscription
+    </h1>
+
+    <div class="space-y-3 text-sm text-gray-400 mb-6">
+        <div class="flex justify-between">
+            <span>Email</span>
+            <span class="text-gray-200 font-medium">{{.User.Email}}</span>
+        </div>
+
+        <div class="flex justify-between">
+            <span>Plan</span>
+            <span class="text-gray-200 font-medium capitalize">{{.User.Plan}}</span>
+        </div>
+
+        <div class="flex justify-between">
+            <span>Billing</span>
+            <span class="text-gray-200 font-medium capitalize">{{.User.BillingCycle}}</span>
+        </div>
+
+        <div class="border-t border-gray-800 pt-4 flex justify-between text-base">
+            <span class="font-semibold text-gray-300">Total</span>
+            <span class="font-bold text-blue-400 text-lg">MWK {{.Amount}}</span>
+        </div>
+    </div>
+
+    <form method="post" action="/checkout/pay?user_id={{.User.ID}}">
+        {{.CSRFField}}
+
+        <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 transition-all duration-200 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-blue-500/30">
+            Complete Payment
+        </button>
+    </form>
+
+    <p class="text-xs text-gray-500 text-center mt-6">
+        Secure checkout • Powered by QRProfiles
+    </p>
+
+</div>
+
+</body>
+</html>

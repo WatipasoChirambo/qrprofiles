@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4">
+
+<div class="flex flex-col lg:flex-row w-full max-w-6xl shadow-2xl rounded-2xl overflow-hidden bg-gray-800">
+
+  <!-- LEFT: Live Profile Preview -->
+  <div class="lg:w-1/2 w-full bg-gradient-to-br from-gray-900 to-gray-800 text-white p-8 flex flex-col items-center justify-start relative">
+    <h2 class="text-3xl font-extrabold mb-4 text-center">Live Profile Preview</h2>
+
+    <div id="previewCard" class="w-full bg-gray-700 rounded-xl p-6 flex flex-col items-center transition-all duration-300">
+      <!-- Profile Image -->
+      <div class="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-green-500" id="previewBorder">
+        <img id="previewImage" src="https://via.placeholder.com/150" alt="Profile Preview" class="w-full h-full object-cover"/>
+      </div>
+
+      <!-- Profile Info -->
+      <h3 id="previewName" class="text-xl font-bold mb-1 text-center">Your Name</h3>
+      <p id="previewType" class="text-gray-300 mb-2 text-center">Profile Type</p>
+      <p id="previewBio" class="text-gray-400 text-center mb-3 break-words max-w-full max-h-32 overflow-y-auto">
+        Short bio goes here
+      </p>
+
+      <!-- Contact/Website -->
+      <div class="flex flex-col gap-1 text-gray-200 text-sm">
+        <span id="previewPhone">📞 Phone: N/A</span>
+        <span id="previewWebsite">🌐 Website: N/A</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form -->
+  <div class="lg:w-1/2 w-full p-8 bg-gray-900 text-white overflow-y-auto">
+    <form action="/profile/create" method="post" enctype="multipart/form-data" class="space-y-4">
+
+      {{.CSRFField}}
+
+      <h1 class="text-3xl font-extrabold mb-6 text-center">Create Profile</h1>
+
+      <!-- Display Name -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-200">Display Name</label>
+        <input type="text" name="display_name" id="displayName" required
+               class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+               oninput="updatePreview()"/>
+      </div>
+
+      <!-- Profile Type -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-200">Profile Type</label>
+        <select name="type" id="profileType" required
+                class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+                onchange="updatePreview(); updateFileInput();">
+          <option value="">Select type</option>
+          <option value="individual">Individual</option>
+          <option value="company">Company</option>
+        </select>
+      </div>
+
+      <!-- Bio -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-200">Bio</label>
+        <textarea name="bio" rows="3" id="bio"
+                  class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+                  oninput="updatePreview()"></textarea>
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-200">Phone</label>
+        <input type="tel" name="phone" id="phone"
+               class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+               oninput="updatePreview()"/>
+      </div>
+
+      <!-- Website -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-200">Website</label>
+        <input type="text" name="website" id="website"
+               class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+               oninput="updatePreview()"/>
+      </div>
+
+      <!-- File Upload -->
+      <div id="fileInputs">
+        <label class="block mb-1 font-medium text-gray-200" id="fileLabel">Avatar</label>
+        <input type="file" name="avatar" id="fileInput" accept="image/*"
+               class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700"
+               onchange="previewImage(event)"/>
+      </div>
+
+      <!-- Branding Customization -->
+      <div class="mt-4">
+        <h2 class="text-lg font-semibold mb-2 text-gray-200">Branding</h2>
+        <!-- Primary Color -->
+        <label class="block mb-1 font-medium text-gray-200">Primary Color</label>
+        <input type="color" id="primaryColor" name="primary_color" value="#10b981"
+               class="w-full h-10 rounded-lg border border-gray-700 p-1"
+               onchange="updateBranding()"/>
+        <!-- Theme/Style -->
+        <label class="block mt-3 mb-1 font-medium text-gray-200">Profile Theme</label>
+        <select id="profileTheme" name="profile_theme"
+                class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-green-500 focus:outline-none"
+                onchange="updateBranding()">
+          <option value="default">Default</option>
+          <option value="dark">Dark</option>
+          <option value="gradient">Gradient</option>
+        </select>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold transition mt-4">
+        Create Profile
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+// Update live preview
+function updatePreview() {
+  const name = document.getElementById('displayName').value || 'Your Name';
+  const type = document.getElementById('profileType').value || 'Profile Type';
+  const bio = document.getElementById('bio').value || 'Short bio goes here';
+  const phone = document.getElementById('phone').value || 'N/A';
+  const website = document.getElementById('website').value || 'N/A';
+
+  document.getElementById('previewName').textContent = name;
+  document.getElementById('previewType').textContent = type;
+  document.getElementById('previewBio').textContent = bio;
+  document.getElementById('previewPhone').textContent = '📞 Phone: ' + phone;
+  document.getElementById('previewWebsite').textContent = '🌐 Website: ' + website;
+}
+
+// Update file input based on profile type
+function updateFileInput() {
+  const type = document.getElementById('profileType').value;
+  const fileInputsDiv = document.getElementById('fileInputs');
+  fileInputsDiv.innerHTML = '';
+
+  const label = document.createElement('label');
+  label.className = 'block mb-1 font-medium text-gray-200';
+
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.className = 'w-full p-3 rounded-lg bg-gray-800 border border-gray-700';
+  input.onchange = previewImage;
+
+  if(type === 'individual') {
+    label.textContent = 'Avatar';
+    input.name = 'avatar';
+  } else if(type === 'company') {
+    label.textContent = 'Company Logo';
+    input.name = 'logo';
+  }
+
+  fileInputsDiv.appendChild(label);
+  fileInputsDiv.appendChild(input);
+}
+
+// Live image preview
+function previewImage(event) {
+  const reader = new FileReader();
+  reader.onload = function(){
+    document.getElementById('previewImage').src = reader.result;
+  };
+  reader.readAsDataURL(event.target.files[0]);
+}
+
+// Branding preview
+function updateBranding() {
+  const color = document.getElementById('primaryColor').value;
+  const theme = document.getElementById('profileTheme').value;
+
+  const border = document.getElementById('previewBorder');
+  border.style.borderColor = color;
+
+  const card = document.getElementById('previewCard');
+
+  if(theme === 'default') {
+    card.style.background = '#374151';
+    card.style.color = 'white';
+  } else if(theme === 'dark') {
+    card.style.background = '#1f2937';
+    card.style.color = 'white';
+  } else if(theme === 'gradient') {
+    card.style.background = `linear-gradient(135deg, ${color}, #1f2937)`;
+    card.style.color = 'white';
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – QR Profiles</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+
+<body class="bg-gray-950 text-gray-200 flex items-center justify-center min-h-screen overflow-hidden">
+
+<!-- Background Glow Effects -->
+<div class="absolute top-0 left-0 w-96 h-96 bg-blue-600 opacity-30 blur-3xl rounded-full"></div>
+<div class="absolute bottom-0 right-0 w-96 h-96 bg-purple-600 opacity-30 blur-3xl rounded-full"></div>
+
+<div class="relative z-10 w-full max-w-md px-6">
+
+  <form action="/login" method="post"
+        class="bg-white/5 backdrop-blur-2xl border border-white/10 p-10 rounded-3xl shadow-2xl">
+
+    {{.CSRFField}}
+
+    <h1 class="text-3xl font-bold text-white text-center mb-2">
+      Welcome Back
+    </h1>
+
+    <p class="text-gray-400 text-center mb-8">
+      Login to manage your QR profiles
+    </p>
+
+    <!-- Email -->
+    <label class="block text-sm text-gray-400 mb-2">Email</label>
+    <input type="email" name="email" required
+           class="w-full p-3 mb-5 rounded-xl bg-white/10 border border-white/10
+                  focus:border-blue-500 focus:ring-2 focus:ring-blue-500
+                  focus:outline-none transition"/>
+
+    <!-- Password -->
+    <label class="block text-sm text-gray-400 mb-2">Password</label>
+
+    <div class="relative mb-6">
+      <input type="password" id="password" name="password" required
+             class="w-full p-3 rounded-xl bg-white/10 border border-white/10
+                    focus:border-blue-500 focus:ring-2 focus:ring-blue-500
+                    focus:outline-none transition"/>
+
+      <button type="button"
+              onclick="togglePassword()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-sm">
+        Show
+      </button>
+    </div>
+
+    <!-- Remember & Forgot -->
+    <div class="flex justify-between items-center mb-8 text-sm text-gray-400">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" class="accent-blue-500">
+        Remember me
+      </label>
+
+      <a href="/forgot-password" class="hover:text-blue-400 transition">
+        Forgot password?
+      </a>
+    </div>
+
+    <!-- Login Button -->
+    <button type="submit"
+            class="w-full bg-gradient-to-r from-blue-500 to-purple-600
+                   py-3 rounded-xl font-semibold hover:opacity-90 transition">
+      Login
+    </button>
+
+    <!-- Divider -->
+    <div class="flex items-center my-6">
+      <div class="flex-1 h-px bg-white/10"></div>
+      <span class="px-4 text-gray-500 text-sm">or</span>
+      <div class="flex-1 h-px bg-white/10"></div>
+    </div>
+
+    <!-- Register Link -->
+    <p class="text-center text-gray-400 text-sm">
+      Don't have an account?
+      <a href="/register" class="text-blue-400 hover:underline">
+        Create one
+      </a>
+    </p>
+
+  </form>
+</div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById("password");
+  const btn = event.target;
+
+  if (input.type === "password") {
+    input.type = "text";
+    btn.textContent = "Hide";
+  } else {
+    input.type = "password";
+    btn.textContent = "Show";
+  }
+}
+</script>
+
+</body>
+</html>
